@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolão da Mega da Virada</title>
+<style>
+  :root {
+    --bg: #f5f7f6;
+    --card: #ffffff;
+    --ink: #1c2421;
+    --muted: #5d6b66;
+    --line: #dfe5e2;
+    --accent: #1f8a5b;
+    --accent-soft: #e6f4ec;
+    --warn: #b26a00;
+    --warn-soft: #fff4e0;
+    --gold: #c99a1c;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #14563a, #1f8a5b);
+    color: #fff;
+    padding: 28px 20px 24px;
+  }
+  header .wrap { max-width: 1040px; margin: 0 auto; }
+  header h1 { margin: 0 0 4px; font-size: 1.7rem; }
+  header p { margin: 0; opacity: .9; }
+  main { max-width: 1040px; margin: 0 auto; padding: 20px; }
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  h2 { margin: 0 0 12px; font-size: 1.2rem; }
+  h3 { margin: 0 0 8px; font-size: 1.02rem; }
+  .muted { color: var(--muted); }
+  .small { font-size: .88rem; }
+
+  .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  label { display: block; font-weight: 600; font-size: .92rem; margin-bottom: 4px; }
+  input[type=number], select {
+    width: 100%; padding: 10px 12px; font-size: 1.05rem;
+    border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink);
+  }
+  input:focus, select:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+  .hint { font-size: .8rem; color: var(--muted); margin-top: 3px; }
+  details.adv { margin-top: 14px; }
+  details.adv summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .kpi { background: var(--bg); border-radius: 12px; padding: 12px 14px; }
+  .kpi .v { font-size: 1.35rem; font-weight: 700; }
+  .kpi .l { font-size: .82rem; color: var(--muted); }
+
+  .reco { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .reco .big { font-size: 1.25rem; font-weight: 700; margin: 4px 0 10px; }
+  .pill {
+    display: inline-block; padding: 2px 10px; border-radius: 999px;
+    font-size: .78rem; font-weight: 700; background: var(--accent); color: #fff;
+  }
+  .pill.gold { background: var(--gold); }
+  .pill.gray { background: #8a9893; }
+
+  .alert { border: 2px solid var(--warn); background: var(--warn-soft); }
+  .alert h2 { color: var(--warn); }
+  .alert ul { margin: 0; padding-left: 20px; }
+  .alert li { margin-bottom: 8px; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: var(--bg); font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+  tr.dim td { color: #a7b2ae; }
+  tr.hl td { background: var(--accent-soft); font-weight: 600; }
+  td.comp { text-align: left; white-space: normal; min-width: 180px; }
+
+  .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; min-width: 70px; }
+  .bar > i { display: block; height: 100%; background: var(--accent); }
+
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  button {
+    font: inherit; font-weight: 600; cursor: pointer;
+    padding: 9px 14px; border-radius: 10px; border: 1px solid var(--accent);
+    background: var(--accent); color: #fff;
+  }
+  button.ghost { background: #fff; color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+
+  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; max-height: 520px; overflow: auto; padding: 2px; }
+  .game { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: #fff; }
+  .game .t { font-size: .75rem; color: var(--muted); margin-bottom: 4px; }
+  .ball {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 50%; margin: 2px;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: .85rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .check { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+  .check input { width: 18px; height: 18px; }
+
+  .faq p { margin: 6px 0 12px; }
+  footer { text-align: center; color: var(--muted); font-size: .82rem; padding: 10px 20px 30px; }
+  .error { color: #b3261e; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>🎆 Bolão da Mega da Virada</h1>
+    <p>Quantos jogos dá para fazer com a grana do grupo e qual a melhor forma de usar o dinheiro.</p>
+  </div>
+</header>
+
+<main>
+  <!-- ENTRADAS -->
+  <section class="card">
+    <h2>1. Dados do bolão</h2>
+    <div class="inputs">
+      <div>
+        <label for="participantes">Participantes</label>
+        <input id="participantes" type="number" min="1" step="1" value="10">
+      </div>
+      <div>
+        <label for="cota">Valor da cota (R$)</label>
+        <input id="cota" type="number" min="1" step="1" value="50">
+        <div class="hint">Quanto cada pessoa paga</div>
+      </div>
+      <div>
+        <label for="cotasPorPessoa">Cotas por pessoa</label>
+        <input id="cotasPorPessoa" type="number" min="1" step="1" value="1">
+        <div class="hint">Deixe 1 se todos pagam igual</div>
+      </div>
+    </div>
+    <details class="adv">
+      <summary>Configurações avançadas</summary>
+      <div class="inputs" style="margin-top:12px">
+        <div>
+          <label for="preco">Preço da aposta simples (R$)</label>
+          <input id="preco" type="number" min="0.5" step="0.5" value="6">
+          <div class="hint">6 dezenas. Confira o valor oficial na lotérica.</div>
+        </div>
+        <div>
+          <label for="taxa">Reserva / taxa (%)</label>
+          <input id="taxa" type="number" min="0" max="90" step="1" value="0">
+          <div class="hint">Parte do total que não vira aposta (ex.: tarifa do Bolão Caixa)</div>
+        </div>
+        <div>
+          <label for="maxDez">Máximo de dezenas por jogo</label>
+          <select id="maxDez"></select>
+          <div class="hint">A Mega-Sena aceita de 6 a 20</div>
+        </div>
+        <div>
+          <label for="limiteAumento">Aumento máximo sugerido (%)</label>
+          <input id="limiteAumento" type="number" min="1" max="50" step="1" value="10">
+          <div class="hint">Para a análise de “zona de transição”</div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- RESUMO -->
+  <section class="card">
+    <h2>2. Resumo do caixa</h2>
+    <div class="kpis" id="kpis"></div>
+    <p id="erro" class="error"></p>
+  </section>
+
+  <!-- ALERTA ZONA DE TRANSIÇÃO -->
+  <section class="card alert" id="alertaCard" hidden>
+    <h2>⚠️ Vale a pena aumentar um pouco a cota?</h2>
+    <p class="small muted" id="alertaIntro"></p>
+    <ul id="alertaLista"></ul>
+  </section>
+
+  <!-- RECOMENDAÇÃO -->
+  <section class="card reco" id="recoCard">
+    <span class="pill">Estratégia recomendada</span>
+    <div class="big" id="recoTitulo"></div>
+    <div id="recoTexto"></div>
+  </section>
+
+  <!-- COMPARAÇÃO DE ESTRATÉGIAS -->
+  <section class="card">
+    <h2>3. Comparação de estratégias</h2>
+    <p class="small muted">
+      Cada linha gasta o máximo possível em jogos do tamanho indicado e completa a sobra com jogos menores.
+      A chance da sena é praticamente igual em todas; o que muda é a chance de ganhar <em>algum</em> prêmio
+      (quadra ou quina) e quantos volantes vocês precisam marcar.
+    </p>
+    <div class="table-wrap">
+      <table id="tabEstrategias">
+        <thead>
+          <tr>
+            <th>Estratégia</th>
+            <th>Composição</th>
+            <th>Volantes</th>
+            <th>Sena</th>
+            <th>Quina ou mais</th>
+            <th>Quadra ou mais</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="small muted">Chances de quina/quadra são aproximadas (consideram os jogos como independentes).</p>
+  </section>
+
+  <!-- QUANTOS JOGOS DE CADA DEZENA -->
+  <section class="card">
+    <h2>4. Quantos jogos de cada tamanho cabem no orçamento</h2>
+    <div class="table-wrap">
+      <table id="tabDezenas">
+        <thead>
+          <tr>
+            <th>Dezenas</th>
+            <th>Preço do jogo</th>
+            <th>Combinações</th>
+            <th>Jogos possíveis</th>
+            <th>Sobra</th>
+            <th>Cota para +1 jogo</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- GERADOR -->
+  <section class="card">
+    <h2>5. Gerar os números</h2>
+    <p class="small muted">
+      Gera os jogos da estratégia escolhida sem repetir combinações e espalhando as 60 dezenas de forma equilibrada.
+    </p>
+    <div class="inputs">
+      <div>
+        <label for="estrategiaGerar">Estratégia</label>
+        <select id="estrategiaGerar"></select>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:flex-end">
+        <label class="check"><input type="checkbox" id="evitarPadroes" checked> Evitar padrões populares</label>
+        <div class="hint">Sem jogos só com datas (1–31) e sem 3+ números em sequência</div>
+      </div>
+    </div>
+    <div class="btns">
+      <button id="btnGerar">🎲 Gerar jogos</button>
+      <button class="ghost" id="btnCopiar" disabled>Copiar</button>
+      <button class="ghost" id="btnCsv" disabled>Baixar CSV</button>
+    </div>
+    <p class="small muted" id="genInfo"></p>
+    <div class="games" id="games"></div>
+  </section>
+
+  <!-- EXPLICAÇÃO -->
+  <section class="card faq">
+    <h2>Como funciona a matemática</h2>
+    <h3>O preço é proporcional às combinações</h3>
+    <p>Um jogo de <b>n</b> dezenas equivale a todas as combinações de 6 números dentro dele: 7 dezenas = 7 apostas simples,
+      8 dezenas = 28, 10 dezenas = 210, e o preço segue exatamente essa conta. Por isso, <b>a chance de acertar a sena depende só
+      de quanto dinheiro vira aposta</b>, não de como vocês dividem os jogos — desde que não haja combinações repetidas.</p>
+    <h3>Então por que jogos simples?</h3>
+    <p>Com o mesmo dinheiro, vários jogos de 6 dezenas espalham as chances: a probabilidade de ganhar <em>pelo menos</em> uma quadra
+      ou quina é bem maior. Jogos grandes concentram as chances — quando acertam, pagam vários prêmios de uma vez
+      (ex.: sena num jogo de 8 dezenas também dá 12 quinas e 15 quadras), mas acertam menos vezes. O valor esperado é o mesmo.</p>
+    <h3>Dica que realmente ajuda: fugir dos números populares</h3>
+    <p>Na Mega da Virada muita gente joga datas de aniversário (1 a 31) e sequências. Nenhum número tem mais chance de sair,
+      mas se vocês ganharem com números pouco jogados, dividem o prêmio com menos gente.</p>
+    <h3>Zona de transição</h3>
+    <p>Como os jogos são “inteiros”, às vezes falta pouco para caber mais um jogo grande. O site procura aumentos de cota de até
+      10% (ajustável) que liberam proporcionalmente mais jogos — ex.: sair de 1 para 2 jogos de 9 dezenas pagando 5% a mais.</p>
+    <p class="small muted">Lembrete: loteria é jogo de azar. Nenhuma estratégia aumenta a chance por real apostado. Jogue só o que
+      o grupo pode perder e confira preços e regras oficiais antes de apostar.</p>
+  </section>
+</main>
+<footer>Feito para o bolão da turma · os cálculos rodam no seu navegador, nada é enviado para lugar nenhum.</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------- Matemática ----------
+  const TOTAL_DEZENAS = 60;
+  const SORTEADAS = 6;
+  const MIN_DEZ = 6;
+  const MAX_DEZ_MEGA = 20;
+
+  function comb(n, k) {
+    if (k < 0 || k > n) return 0;
+    k = Math.min(k, n - k);
+    let r = 1;
+    for (let i = 1; i <= k; i++) r = r * (n - k + i) / i;
+    return Math.round(r);
+  }
+  const C60 = comb(TOTAL_DEZENAS, SORTEADAS); // 50.063.860
+
+  // P(acertar exatamente j números) num jogo de n dezenas
+  function pExato(n, j) {
+    return comb(n, j) * comb(TOTAL_DEZENAS - n, SORTEADAS - j) / C60;
+  }
+  // P(acertar pelo menos k)
+  function pPeloMenos(n, k) {
+    let s = 0;
+    for (let j = k; j <= SORTEADAS; j++) s += pExato(n, j);
+    return s;
+  }
+
+  // ---------- Formatação ----------
+  const brl = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const int = v => Math.round(v).toLocaleString("pt-BR");
+  const pct = (v, d = 1) => (v * 100).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }) + "%";
+  function umEm(p) {
+    if (p <= 0) return "—";
+    const x = 1 / p;
+    if (x < 1.05) return "~certo";
+    return "1 em " + (x >= 100 ? int(x) : x.toLocaleString("pt-BR", { maximumFractionDigits: 1 }));
+  }
+  function chance(p) {
+    if (p <= 0) return "—";
+    if (p >= 0.001) return pct(p, p >= 0.1 ? 1 : 2);
+    return umEm(p);
+  }
+
+  // ---------- Estado ----------
+  const $ = id => document.getElementById(id);
+  const campos = ["participantes", "cota", "cotasPorPessoa", "preco", "taxa", "maxDez", "limiteAumento"];
+
+  const sel = $("maxDez");
+  for (let n = MIN_DEZ; n <= MAX_DEZ_MEGA; n++) {
+    const o = document.createElement("option");
+    o.value = n; o.textContent = n + " dezenas";
+    sel.appendChild(o);
+  }
+  sel.value = 15;
+
+  // Carrega valores da URL (para compartilhar o link com o grupo)
+  const qs = new URLSearchParams(location.search);
+  campos.forEach(c => { if (qs.has(c)) $(c).value = qs.get(c); });
+
+  function ler() {
+    const num = (id, def) => { const v = parseFloat(String($(id).value).replace(",", ".")); return isFinite(v) ? v : def; };
+    return {
+      participantes: Math.max(1, Math.floor(num("participantes", 1))),
+      cota: Math.max(0, num("cota", 0)),
+      cotasPorPessoa: Math.max(1, Math.floor(num("cotasPorPessoa", 1))),
+      preco: Math.max(0.01, num("preco", 6)),
+      taxa: Math.min(90, Math.max(0, num("taxa", 0))) / 100,
+      maxDez: Math.min(MAX_DEZ_MEGA, Math.max(MIN_DEZ, Math.floor(num("maxDez", 15)))),
+      limiteAumento: Math.min(50, Math.max(1, num("limiteAumento", 10))) / 100,
+    };
+  }
+
+  const cents = v => Math.round(v * 100);
+  const precoJogo = (n, preco) => comb(n, 6) * preco;
+
+  function orcamento(cfg, cota = cfg.cota) {
+    const total = cfg.participantes * cfg.cotasPorPessoa * cota;
+    return { total, apostas: total * (1 - cfg.taxa) };
+  }
+
+  // Monta uma estratégia: máximo de jogos de n dezenas, completa a sobra com jogos menores (guloso)
+  function montar(n, budget, preco) {
+    let resto = cents(budget);
+    const comp = [];
+    for (let m = n; m >= MIN_DEZ; m--) {
+      const c = cents(precoJogo(m, preco));
+      const q = Math.floor(resto / c);
+      if (q > 0) { comp.push({ n: m, q }); resto -= q * c; }
+    }
+    return avaliar(comp, resto / 100);
+  }
+
+  function avaliar(comp, sobra) {
+    let combos = 0, volantes = 0, gasto = 0;
+    let naoQuina = 1, naoQuadra = 1;
+    comp.forEach(({ n, q }) => {
+      combos += q * comb(n, 6);
+      volantes += q;
+      naoQuina *= Math.pow(1 - pPeloMenos(n, 5), q);
+      naoQuadra *= Math.pow(1 - pPeloMenos(n, 4), q);
+    });
+    return {
+      comp, sobra, combos, volantes,
+      pSena: combos / C60,
+      pQuina: 1 - naoQuina,
+      pQuadra: 1 - naoQuadra,
+    };
+  }
+
+  const descComp = comp => comp.map(({ n, q }) => `${int(q)} × ${n} dez.`).join(" + ");
+
+  function estrategias(cfg, budget) {
+    const lista = [];
+    for (let n = MIN_DEZ; n <= cfg.maxDez; n++) {
+      if (precoJogo(n, cfg.preco) > budget + 1e-9) break;
+      const e = montar(n, budget, cfg.preco);
+      e.base = n;
+      e.nome = n === 6 ? "Só jogos simples" : `Jogos de ${n} dezenas`;
+      lista.push(e);
+    }
+    return lista;
+  }
+
+  // Zona de transição: aumentos de cota (até o limite) que liberam proporcionalmente mais jogos
+  function transicoes(cfg, budget) {
+    const sugestoes = [];
+    const cotasTotais = cfg.participantes * cfg.cotasPorPessoa;
+    if (cfg.cota <= 0) return sugestoes;
+    for (let n = MIN_DEZ; n <= cfg.maxDez; n++) {
+      const c = precoJogo(n, cfg.preco);
+      const k = Math.floor(cents(budget) / cents(c));
+      const alvo = (k + 1) * c;                         // dinheiro de aposta necessário
+      const novaCotaExata = alvo / (1 - cfg.taxa) / cotasTotais;
+      const novaCota = Math.ceil(novaCotaExata - 1e-9); // arredonda para real inteiro
+      const aumento = novaCota / cfg.cota - 1;
+      if (aumento <= 0 || aumento > cfg.limiteAumento + 1e-9) continue;
+      const ganho = k === 0 ? Infinity : 1 / k;           // ganho relativo de jogos desse tamanho
+      // "Importante": libera o primeiro jogo desse tamanho, ou aumenta os jogos desse tamanho
+      // em pelo menos 20% e no mínimo o dobro (proporcionalmente) do aumento da cota
+      if (k === 0 || (ganho >= 0.2 && ganho >= 2 * aumento)) {
+        const novoBudget = orcamento(cfg, novaCota).apostas;
+        const ganhoSena = Math.floor(cents(novoBudget) / cents(cfg.preco)) / Math.floor(cents(budget) / cents(cfg.preco)) - 1;
+        sugestoes.push({ n, k, novaCota, aumento, ganho, ganhoSena });
+      }
+    }
+    // Ordena: maior "alavancagem" (ganho / aumento) primeiro
+    sugestoes.sort((a, b) => (b.ganho / b.aumento) - (a.ganho / a.aumento) || a.aumento - b.aumento);
+    return sugestoes.slice(0, 5);
+  }
+
+  // ---------- Render ----------
+  let estrategiasAtuais = [];
+
+  function render() {
+    const cfg = ler();
+    const qsNovo = new URLSearchParams();
+    campos.forEach(c => qsNovo.set(c, $(c).value));
+    history.replaceState(null, "", "?" + qsNovo.toString());
+
+    const { total, apostas } = orcamento(cfg);
+    const cotasTotais = cfg.participantes * cfg.cotasPorPessoa;
+    const simples = Math.floor(cents(apostas) / cents(cfg.preco));
+
+    $("kpis").innerHTML = [
+      ["Total arrecadado", brl(total)],
+      ["Vai para apostas", brl(apostas)],
+      ["Apostas simples equivalentes", int(simples)],
+      ["Chance da sena do grupo", umEm(simples / C60)],
+      ["Cotas", int(cotasTotais)],
+    ].map(([l, v]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+
+    const erro = $("erro");
+    if (apostas + 1e-9 < cfg.preco) {
+      erro.textContent = `O valor para apostas (${brl(apostas)}) não paga nem uma aposta simples (${brl(cfg.preco)}).`;
+      $("recoCard").hidden = true;
+      $("alertaCard").hidden = true;
+      $("tabEstrategias").querySelector("tbody").innerHTML = "";
+      renderDezenas(cfg, apostas);
+      estrategiasAtuais = [];
+      preencherSelectGerar();
+      return;
+    }
+    erro.textContent = "";
+    $("recoCard").hidden = false;
+
+    estrategiasAtuais = estrategias(cfg, apostas);
+    renderEstrategias();
+    renderRecomendacao(cfg, apostas);
+    renderDezenas(cfg, apostas);
+    renderTransicoes(cfg, apostas);
+    preencherSelectGerar();
+  }
+
+  function renderEstrategias() {
+    const maxQuadra = Math.max(...estrategiasAtuais.map(e => e.pQuadra));
+    const maior = estrategiasAtuais[estrategiasAtuais.length - 1];
+    const tbody = $("tabEstrategias").querySelector("tbody");
+    tbody.innerHTML = estrategiasAtuais.map((e, i) => {
+      let tag = "";
+      if (i === 0) tag = ' <span class="pill">recomendada</span>';
+      else if (e === maior && estrategiasAtuais.length > 2) tag = ' <span class="pill gold">maior jogo</span>';
+      return `<tr class="${i === 0 ? "hl" : ""}">
+        <td>${e.nome}${tag}</td>
+        <td class="comp">${descComp(e.comp)}${e.sobra >= 0.01 ? ` <span class="muted small">(sobra ${brl(e.sobra)})</span>` : ""}</td>
+        <td>${int(e.volantes)}</td>
+        <td>${umEm(e.pSena)}</td>
+        <td>${chance(e.pQuina)}</td>
+        <td>${chance(e.pQuadra)}</td>
+        <td><div class="bar" title="Chance relativa de ganhar algo"><i style="width:${(100 * e.pQuadra / maxQuadra).toFixed(1)}%"></i></div></td>
+      </tr>`;
+    }).join("");
+  }
+
+  function renderRecomendacao(cfg, apostas) {
+    const simples = estrategiasAtuais[0];
+    const maior = estrategiasAtuais[estrategiasAtuais.length - 1];
+    // Alternativa prática: a estratégia com até ~20 volantes que mais preserva a chance de quadra
+    const praticas = estrategiasAtuais.filter(e => e.volantes <= 20);
+    const pratica = praticas.length ? praticas.reduce((a, b) => (b.pQuadra > a.pQuadra ? b : a)) : maior;
+
+    $("recoTitulo").textContent = `${int(simples.volantes)} jogos simples de 6 dezenas, todos diferentes`;
+    let html = `<p>Com ${brl(apostas)} para apostar, essa é a forma que dá ao grupo a <b>maior chance de ganhar algum prêmio</b>:
+      <b>${chance(simples.pQuadra)}</b> de fazer pelo menos uma quadra${maior !== simples
+        ? `, contra ${chance(maior.pQuadra)} se fizerem jogos de ${maior.base} dezenas` : ""}.
+      ${maior !== simples ? "A chance da sena é a mesma nas duas" : "Chance da sena"}: <b>${umEm(simples.pSena)}</b>.</p>`;
+    if (simples.volantes > 20 && pratica !== simples) {
+      html += `<p><b>Se marcar ${int(simples.volantes)} volantes der muito trabalho:</b> ${descComp(pratica.comp)}
+        (${int(pratica.volantes)} volante${pratica.volantes > 1 ? "s" : ""}). Mesma chance de sena; chance de quadra cai para
+        ${chance(pratica.pQuadra)}.</p>`;
+    }
+    html += `<p class="small muted">Use a seção “Gerar os números” para montar os jogos sem repetir combinações e evitando números muito populares.</p>`;
+    $("recoTexto").innerHTML = html;
+  }
+
+  function renderDezenas(cfg, apostas) {
+    const tbody = $("tabDezenas").querySelector("tbody");
+    const cotasTotais = cfg.participantes * cfg.cotasPorPessoa;
+    let linhas = "";
+    for (let n = MIN_DEZ; n <= cfg.maxDez; n++) {
+      const c = precoJogo(n, cfg.preco);
+      const k = Math.floor(cents(apostas) / cents(c));
+      const sobra = (cents(apostas) - k * cents(c)) / 100;
+      const cotaMais1 = Math.ceil((k + 1) * c / (1 - cfg.taxa) / cotasTotais - 1e-9);
+      const aumento = cfg.cota > 0 ? cotaMais1 / cfg.cota - 1 : Infinity;
+      const destaque = aumento > 0 && aumento <= cfg.limiteAumento;
+      linhas += `<tr class="${k === 0 ? "dim" : ""}">
+        <td><b>${n}</b></td>
+        <td>${brl(c)}</td>
+        <td>${int(comb(n, 6))}</td>
+        <td>${int(k)}</td>
+        <td>${brl(sobra)}</td>
+        <td>${brl(cotaMais1)} <span class="small ${destaque ? "" : "muted"}" style="${destaque ? "color:var(--warn);font-weight:700" : ""}">(+${isFinite(aumento) ? pct(aumento, 0) : "—"})</span></td>
+      </tr>`;
+    }
+    tbody.innerHTML = linhas;
+  }
+
+  function renderTransicoes(cfg, apostas) {
+    const s = transicoes(cfg, apostas);
+    const card = $("alertaCard");
+    if (!s.length) { card.hidden = true; return; }
+    card.hidden = false;
+    $("alertaIntro").textContent =
+      `O grupo está perto de um “degrau”: com até ${pct(cfg.limiteAumento, 0)} a mais na cota dá para fazer proporcionalmente mais jogos.`;
+    $("alertaLista").innerHTML = s.map(x => {
+      const jogosTxt = x.k === 0
+        ? `passam a conseguir fazer <b>1 jogo de ${x.n} dezenas</b> (hoje não dá nenhum)`
+        : `passam de <b>${x.k} para ${x.k + 1} jogos de ${x.n} dezenas</b> (+${pct(x.ganho, 0)} de jogos desse tamanho)`;
+      return `<li>Subindo a cota de <b>${brl(cfg.cota)}</b> para <b>${brl(x.novaCota)}</b>
+        (+${pct(x.aumento, 1)}), vocês ${jogosTxt}. A chance da sena sobe ${pct(x.ganhoSena, 1)}.
+        <button class="ghost" style="padding:2px 10px;font-size:.8rem" data-cota="${x.novaCota}">usar essa cota</button></li>`;
+    }).join("");
+    $("alertaLista").querySelectorAll("button[data-cota]").forEach(b =>
+      b.addEventListener("click", () => { $("cota").value = b.dataset.cota; render(); }));
+  }
+
+  function preencherSelectGerar() {
+    const s = $("estrategiaGerar");
+    const anterior = s.value;
+    s.innerHTML = estrategiasAtuais.map((e, i) =>
+      `<option value="${i}">${e.nome} — ${descComp(e.comp)}</option>`).join("");
+    if (anterior && +anterior < estrategiasAtuais.length) s.value = anterior;
+    $("btnGerar").disabled = !estrategiasAtuais.length;
+  }
+
+  // ---------- Gerador de jogos ----------
+  // Representa cada jogo como bitmask de 60 bits (dois inteiros de 30 bits)
+  function mascara(nums) {
+    let a = 0, b = 0;
+    nums.forEach(x => { if (x <= 30) a |= 1 << (x - 1); else b |= 1 << (x - 31); });
+    return [a, b];
+  }
+  function popcount(x) {
+    x = x - ((x >>> 1) & 0x55555555);
+    x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
+    return (((x + (x >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24;
+  }
+
+  function padraoPopular(nums) {
+    if (nums.every(x => x <= 31)) return true;
+    let seq = 1;
+    for (let i = 1; i < nums.length; i++) {
+      seq = nums[i] === nums[i - 1] + 1 ? seq + 1 : 1;
+      if (seq >= 3) return true;
+    }
+    return false;
+  }
+
+  function gerarJogos(comp, evitar) {
+    const uso = new Array(TOTAL_DEZENAS + 1).fill(0);
+    const jogos = [];
+    const masks = [];
+    const tamanhos = [];
+    comp.forEach(({ n, q }) => { for (let i = 0; i < q; i++) tamanhos.push(n); });
+
+    for (const n of tamanhos) {
+      let escolhido = null;
+      for (let tentativa = 0; tentativa < 400 && !escolhido; tentativa++) {
+        // Aumenta a aleatoriedade conforme as tentativas falham
+        const ruido = 0.99 + tentativa * 0.05;
+        const ordem = [];
+        for (let x = 1; x <= TOTAL_DEZENAS; x++) ordem.push([x, uso[x] + Math.random() * ruido]);
+        ordem.sort((p, q) => p[1] - q[1]);
+        const nums = ordem.slice(0, n).map(p => p[0]).sort((p, q) => p - q);
+        if (evitar && tentativa < 300 && padraoPopular(nums)) continue;
+        const [a, b] = mascara(nums);
+        // Dois jogos que compartilham 6+ dezenas repetiriam alguma combinação
+        let conflito = false;
+        for (let i = 0; i < masks.length; i++) {
+          if (popcount(a & masks[i][0]) + popcount(b & masks[i][1]) >= 6) { conflito = true; break; }
+        }
+        if (!conflito) escolhido = { nums, a, b };
+      }
+      if (!escolhido) return { jogos, incompleto: true };
+      jogos.push(escolhido.nums);
+      masks.push([escolhido.a, escolhido.b]);
+      escolhido.nums.forEach(x => uso[x]++);
+    }
+    return { jogos, incompleto: false };
+  }
+
+  let jogosGerados = [];
+  const pad = x => String(x).padStart(2, "0");
+
+  $("btnGerar").addEventListener("click", () => {
+    const e = estrategiasAtuais[+$("estrategiaGerar").value];
+    if (!e) return;
+    const { jogos, incompleto } = gerarJogos(e.comp, $("evitarPadroes").checked);
+    jogosGerados = jogos;
+    const LIMITE_TELA = 1500;
+    $("games").innerHTML = jogos.slice(0, LIMITE_TELA).map((j, i) =>
+      `<div class="game"><div class="t">Jogo ${i + 1} · ${j.length} dezenas</div>${j.map(x => `<span class="ball">${pad(x)}</span>`).join("")}</div>`
+    ).join("");
+    const uso = new Array(61).fill(0);
+    jogos.forEach(j => j.forEach(x => uso[x]++));
+    const usados = uso.slice(1);
+    let info = `${int(jogos.length)} jogos gerados, sem combinações repetidas. Cada dezena aparece entre ${Math.min(...usados)} e ${Math.max(...usados)} vezes.`;
+    if (jogos.length > LIMITE_TELA) info += ` Mostrando os ${int(LIMITE_TELA)} primeiros — baixe o CSV para ver todos.`;
+    if (incompleto) info += " ⚠️ Não foi possível gerar todos os jogos sem repetir combinações; gere novamente ou reduza o tamanho dos jogos.";
+    $("genInfo").textContent = info;
+    $("btnCopiar").disabled = $("btnCsv").disabled = !jogos.length;
+  });
+
+  $("btnCopiar").addEventListener("click", async () => {
+    const txt = jogosGerados.map((j, i) => `Jogo ${i + 1}: ${j.map(pad).join(" ")}`).join("\n");
+    try {
+      await navigator.clipboard.writeText(txt);
+      $("btnCopiar").textContent = "Copiado!";
+    } catch {
+      $("btnCopiar").textContent = "Não foi possível copiar";
+    }
+    setTimeout(() => ($("btnCopiar").textContent = "Copiar"), 1800);
+  });
+
+  $("btnCsv").addEventListener("click", () => {
+    const max = Math.max(...jogosGerados.map(j => j.length));
+    const cab = ["jogo", "dezenas", ...Array.from({ length: max }, (_, i) => "d" + (i + 1))].join(";");
+    const linhas = jogosGerados.map((j, i) => [i + 1, j.length, ...j.map(pad)].join(";"));
+    const blob = new Blob(["﻿" + [cab, ...linhas].join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "jogos-bolao-mega-da-virada.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  campos.forEach(c => $(c).addEventListener("input", render));
+  render();
+})();
+</script>
+</body>
+</html>
