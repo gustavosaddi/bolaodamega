@@ -31,10 +31,10 @@
     color: #fff;
     padding: 28px 20px 24px;
   }
-  header .wrap { max-width: 1040px; margin: 0 auto; }
+  header .wrap { max-width: 1240px; margin: 0 auto; }
   header h1 { margin: 0 0 4px; font-size: 1.7rem; }
   header p { margin: 0; opacity: .9; }
-  main { max-width: 1040px; margin: 0 auto; padding: 20px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 20px; }
   section.card {
     background: var(--card);
     border: 1px solid var(--line);
@@ -81,10 +81,10 @@
   table { width: 100%; border-collapse: collapse; font-size: .92rem; }
   th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
   th:first-child, td:first-child { text-align: left; }
-  th { background: var(--bg); font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+  th { white-space: normal; vertical-align: bottom; background: var(--bg); font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
   tr.dim td { color: #a7b2ae; }
   tr.hl td { background: var(--accent-soft); font-weight: 600; }
-  td.comp { text-align: left; white-space: normal; min-width: 180px; }
+  td.comp { text-align: left; white-space: normal; min-width: 160px; }
 
   .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; min-width: 70px; }
   .bar > i { display: block; height: 100%; background: var(--accent); }
@@ -209,13 +209,18 @@
             <th>Sena</th>
             <th>Quina ou mais</th>
             <th>Quadra ou mais</th>
+            <th>Prêmios quando acerta</th>
+            <th>Prêmios esperados</th>
             <th></th>
           </tr>
         </thead>
         <tbody></tbody>
       </table>
     </div>
-    <p class="small muted">Chances de quina/quadra são aproximadas (consideram os jogos como independentes).</p>
+    <p class="small muted">Chances de quina/quadra são aproximadas (consideram os jogos como independentes).
+      <b>Prêmios quando acerta</b>: quantos prêmios (quadras, quinas e sena) vêm, em média, quando o grupo ganha alguma coisa.
+      <b>Prêmios esperados</b>: média de prêmios no longo prazo. Repare que é igual em todas as linhas: jogo grande paga mais
+      quando acerta, mas acerta menos, e uma coisa compensa a outra.</p>
   </section>
 
   <!-- QUANTOS JOGOS DE CADA DEZENA -->
@@ -261,6 +266,35 @@
     </div>
     <p class="small muted" id="genInfo"></p>
     <div class="games" id="games"></div>
+  </section>
+
+  <!-- JOGO GRANDE PAGA MAIS? -->
+  <section class="card">
+    <h2>Jogo grande paga mais quando acerta. Então vale mais a pena?</h2>
+    <p>Não. Quando acerta, o jogo com mais dezenas paga vários prêmios de uma vez, mas acerta com menos frequência, na mesma
+      proporção. No fim, o retorno médio é igual. Exemplo com <b id="exPreco"></b>, o preço de um jogo de 8 dezenas:</p>
+    <div class="table-wrap">
+      <table id="tabExemplo">
+        <thead><tr><th></th><th>1 jogo de 8 dezenas</th><th>28 jogos simples diferentes</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p>Isso não é coincidência: o jogo de 8 dezenas <em>é</em> um pacote de 28 apostas simples. Só que essas combinações têm
+      números em comum, então acertam juntas ou erram juntas. Num jogo de 8 dezenas:</p>
+    <ul>
+      <li>acertar 4 números rende 6 quadras;</li>
+      <li>acertar 5 rende 3 quinas e 15 quadras;</li>
+      <li>acertar 6 rende a sena, 12 quinas e 15 quadras.</li>
+    </ul>
+    <p><b>O que muda é o perfil de risco, não a vantagem:</b></p>
+    <ul>
+      <li><b>Jogos simples:</b> ganhar algo é mais provável, mas os prêmios são pequenos (uma quadra aqui e ali).</li>
+      <li><b>Jogos grandes:</b> mais “tudo ou nada”. Na maioria das vezes não vem nada e, de vez em quando, vem um pacote de prêmios.</li>
+      <li><b>Sena:</b> a chance é a mesma nos dois casos.</li>
+    </ul>
+    <p class="small muted">Se o grupo prefere a emoção de um prêmio maior e mais raro, jogos com mais dezenas são uma escolha tão
+      válida quanto. O site recomenda jogos simples porque mede a chance de ganhar algum prêmio, e nesse critério eles saem na
+      frente. Nenhuma das opções é financeiramente melhor.</p>
   </section>
 
   <!-- EXPLICAÇÃO -->
@@ -314,6 +348,19 @@
     let s = 0;
     for (let j = k; j <= SORTEADAS; j++) s += pExato(n, j);
     return s;
+  }
+
+  // Quantos prêmios (quadras, quinas, sena) um jogo de n dezenas rende quando acerta j números
+  function premiosPorAcertos(n, j) {
+    let t = 0;
+    for (let f = 4; f <= 6; f++) t += comb(j, f) * comb(n - j, 6 - f);
+    return t;
+  }
+  // Média de prêmios de um jogo de n dezenas (igual ao nº de combinações × chance de quadra+ de um jogo simples)
+  function premiosEsperadosJogo(n) {
+    let e = 0;
+    for (let j = 4; j <= 6; j++) e += pExato(n, j) * premiosPorAcertos(n, j);
+    return e;
   }
 
   // ---------- Formatação ----------
@@ -383,8 +430,9 @@
 
   function avaliar(comp, sobra) {
     let combos = 0, volantes = 0, gasto = 0;
-    let naoQuina = 1, naoQuadra = 1;
+    let naoQuina = 1, naoQuadra = 1, premiosEsperados = 0;
     comp.forEach(({ n, q }) => {
+      premiosEsperados += q * premiosEsperadosJogo(n);
       combos += q * comb(n, 6);
       volantes += q;
       naoQuina *= Math.pow(1 - pPeloMenos(n, 5), q);
@@ -395,6 +443,8 @@
       pSena: combos / C60,
       pQuina: 1 - naoQuina,
       pQuadra: 1 - naoQuadra,
+      premiosEsperados,
+      premiosPorAcerto: (1 - naoQuadra) > 0 ? premiosEsperados / (1 - naoQuadra) : 0,
     };
   }
 
@@ -497,6 +547,8 @@
         <td>${umEm(e.pSena)}</td>
         <td>${chance(e.pQuina)}</td>
         <td>${chance(e.pQuadra)}</td>
+        <td>${e.premiosPorAcerto.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</td>
+        <td>${e.premiosEsperados.toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 3 })}</td>
         <td><div class="bar" title="Chance relativa de ganhar algo"><i style="width:${(100 * e.pQuadra / maxQuadra).toFixed(1)}%"></i></div></td>
       </tr>`;
     }).join("");
@@ -514,6 +566,13 @@
       <b>${chance(simples.pQuadra)}</b> de fazer pelo menos uma quadra${maior !== simples
         ? `, contra ${chance(maior.pQuadra)} se fizerem jogos de ${maior.base} dezenas` : ""}.
       ${maior !== simples ? "A chance da sena é a mesma nas duas" : "Chance da sena"}: <b>${umEm(simples.pSena)}</b>.</p>`;
+    if (maior !== simples) {
+      html += `<p><b>E os jogos grandes, que pagam mais quando acertam?</b> Quando acertam, rendem em média
+        ${maior.premiosPorAcerto.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} prêmios de uma vez, mas acertam
+        bem menos. No longo prazo, os prêmios esperados são iguais
+        (${simples.premiosEsperados.toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 3 })}
+        nas duas opções). É questão de gosto: prêmios pequenos mais frequentes ou “tudo ou nada”.</p>`;
+    }
     if (simples.volantes > 20 && pratica !== simples) {
       html += `<p><b>Se marcar ${int(simples.volantes)} volantes der muito trabalho:</b> ${descComp(pratica.comp)}
         (${int(pratica.volantes)} volante${pratica.volantes > 1 ? "s" : ""}). Mesma chance de sena; chance de quadra cai para
@@ -675,6 +734,24 @@
     URL.revokeObjectURL(a.href);
   });
 
+  function renderExemplo() {
+    const cfg = ler();
+    $("exPreco").textContent = brl(precoJogo(8, cfg.preco));
+    const g = avaliar([{ n: 8, q: 1 }], 0), s = avaliar([{ n: 6, q: 28 }], 0);
+    const f1 = v => v.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+    const f3 = v => v.toLocaleString("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+    const linhas = [
+      ["Chance de fazer pelo menos uma quadra", umEm(g.pQuadra), umEm(s.pQuadra)],
+      ["Prêmios quando acerta (média)", "cerca de " + f1(g.premiosPorAcerto), "cerca de " + f1(s.premiosPorAcerto)],
+      ["Prêmios esperados no longo prazo", f3(g.premiosEsperados), f3(s.premiosEsperados)],
+      ["Chance da sena", umEm(g.pSena), umEm(s.pSena)],
+    ];
+    $("tabExemplo").querySelector("tbody").innerHTML =
+      linhas.map(l => `<tr>${l.map((c, i) => i ? `<td>${c}</td>` : `<td><b>${c}</b></td>`).join("")}</tr>`).join("");
+  }
+
+  campos.forEach(c => $(c).addEventListener("input", renderExemplo));
+  renderExemplo();
   campos.forEach(c => $(c).addEventListener("input", render));
   render();
 })();
