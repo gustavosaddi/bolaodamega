@@ -135,12 +135,7 @@
       <div>
         <label for="cota">Valor da cota (R$)</label>
         <input id="cota" type="number" min="1" step="1" value="50">
-        <div class="hint">Quanto cada pessoa paga</div>
-      </div>
-      <div>
-        <label for="cotasPorPessoa">Cotas por pessoa</label>
-        <input id="cotasPorPessoa" type="number" min="1" step="1" value="1">
-        <div class="hint">Deixe 1 se todos pagam igual</div>
+        <div class="hint">Quanto cada pessoa paga. Cada pessoa tem 1 cota.</div>
       </div>
     </div>
     <details class="adv">
@@ -280,7 +275,7 @@
       <li>Até <b>10 apostas por bolão</b> (menos para jogos de 15 dezenas ou mais), <b>todas com a mesma quantidade de números</b>.</li>
       <li>Valor mínimo do bolão de R$ 18,00 (6 dezenas) e cota mínima de R$ 7,00 (6 dezenas) ou R$ 8,00 (7 a 9 dezenas).</li>
       <li>Cotas de bolões montados pela lotérica têm <b>tarifa de serviço de até 35%</b>. Se o próprio grupo registra o bolão, o site considera que não há tarifa; se for pagar, informe em “Reserva / taxa”.</li>
-      <li>O site supõe que todos os participantes têm cota em todos os bolões: cada bolão tem o mesmo número de cotas do grupo.</li>
+      <li>Cada pessoa tem <b>1 cota</b> em cada bolão: o número de cotas de cada bolão é igual ao número de participantes, e todos pagam o mesmo valor.</li>
     </ul>
     <div class="table-wrap">
       <table>
@@ -408,7 +403,7 @@
 
   // ---------- Estado ----------
   const $ = id => document.getElementById(id);
-  const campos = ["participantes", "cota", "cotasPorPessoa", "preco", "taxa", "maxDez", "limiteAumento"];
+  const campos = ["participantes", "cota", "preco", "taxa", "maxDez", "limiteAumento"];
 
   const sel = $("maxDez");
   for (let n = MIN_DEZ; n <= MAX_DEZ_MEGA; n++) {
@@ -446,7 +441,6 @@
     return {
       participantes: Math.max(1, Math.floor(num("participantes", 1))),
       cota: Math.max(0, num("cota", 0)),
-      cotasPorPessoa: Math.max(1, Math.floor(num("cotasPorPessoa", 1))),
       preco: Math.max(0.01, num("preco", 6)),
       taxa: Math.min(90, Math.max(0, num("taxa", 0))) / 100,
       maxDez: Math.min(MAX_DEZ_MEGA, Math.max(MIN_DEZ, Math.floor(num("maxDez", 15)))),
@@ -457,13 +451,13 @@
   const cents = v => Math.round(v * 100);
   const precoJogo = (n, preco) => comb(n, 6) * preco;
 
-  const cotasDoGrupo = cfg => cfg.participantes * cfg.cotasPorPessoa;
+  const cotasDoGrupo = cfg => cfg.participantes; // 1 cota por pessoa
 
   // Limites de um Bolão CAIXA de m dezenas para o grupo (valores mínimos escalam com o preço da aposta)
   function regraBolao(m, cfg) {
     const r = REGRAS[m], esc = cfg.preco / 6, cotas = cotasDoGrupo(cfg);
-    if (cotas < 2) return { ok: false, motivo: "o bolão precisa de pelo menos 2 cotas" };
-    if (cotas > r.maxCotas) return { ok: false, motivo: `aceita no máximo ${r.maxCotas} cotas e o grupo tem ${int(cotas)}` };
+    if (cotas < 2) return { ok: false, motivo: "o bolão precisa de pelo menos 2 participantes" };
+    if (cotas > r.maxCotas) return { ok: false, motivo: `aceita no máximo ${r.maxCotas} cotas (${r.maxCotas} pessoas) e o grupo tem ${int(cotas)} pessoas` };
     const p = precoJogo(m, cfg.preco);
     const minK = Math.max(1, Math.ceil(Math.max(r.minBolao * esc, r.minCota * esc * cotas) / p - 1e-9));
     if (minK > r.maxJogos) return { ok: false, motivo: `a cota mínima é ${brl(r.minCota * esc)} e não dá para chegar nela com ${int(cotas)} cotas` };
@@ -481,7 +475,7 @@
   }
 
   function orcamento(cfg, cota = cfg.cota) {
-    const total = cfg.participantes * cfg.cotasPorPessoa * cota;
+    const total = cfg.participantes * cota;
     return { total, apostas: total * (1 - cfg.taxa) };
   }
 
@@ -538,7 +532,7 @@
       const e = montar(n, budget, cfg);
       if (qtdDe(e, n) === 0) {
         const regra = regraBolao(n, cfg);
-        indisponiveis.push({ n, motivo: `o bolão mínimo com ${int(cotasDoGrupo(cfg))} cotas exige ${regra.minK} apostas (${brl(regra.minK * precoJogo(n, cfg.preco))})` });
+        indisponiveis.push({ n, motivo: `o bolão mínimo com ${int(cotasDoGrupo(cfg))} pessoas exige ${regra.minK} apostas (${brl(regra.minK * precoJogo(n, cfg.preco))})` });
         continue;
       }
       e.base = n;
@@ -569,7 +563,6 @@
   // Zona de transição: aumentos de cota (até o limite) que liberam proporcionalmente mais jogos
   function transicoes(cfg, budget) {
     const sugestoes = [];
-    const cotasTotais = cfg.participantes * cfg.cotasPorPessoa;
     if (cfg.cota <= 0) return sugestoes;
     for (let n = MIN_DEZ; n <= cfg.maxDez; n++) {
       if (!regraBolao(n, cfg).ok) continue;
@@ -604,7 +597,7 @@
     try { history.replaceState(null, "", "?" + qsNovo.toString()); } catch (e) {}
 
     const { total, apostas } = orcamento(cfg);
-    const cotasTotais = cfg.participantes * cfg.cotasPorPessoa;
+    const cotasTotais = cotasDoGrupo(cfg);
     const simples = Math.floor(cents(apostas) / cents(cfg.preco));
 
     const kpis = (combos, sobra) => $("kpis").innerHTML = [
@@ -612,7 +605,7 @@
       ["Vai para apostas", brl(apostas)],
       ["Combinações apostadas (apostas simples equivalentes)", int(combos)],
       ["Chance da sena do grupo", umEm(combos / C60)],
-      ["Cotas", int(cotasTotais) + (sobra >= 0.01 ? ` <span class="small muted">· sobra ${brl(sobra)}</span>` : "")],
+      ["Participantes (1 cota cada)", int(cotasTotais) + (sobra >= 0.01 ? ` <span class="small muted">· sobra ${brl(sobra)}</span>` : "")],
     ].map(([l, v]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
     kpis(simples, apostas - simples * cfg.preco);
 
@@ -638,9 +631,9 @@
     if (!estrategiasAtuais.length) {
       const cotas = cotasDoGrupo(cfg);
       erro.textContent = cotas > 100
-        ? `O Bolão CAIXA aceita no máximo 100 cotas por bolão e o grupo tem ${int(cotas)}. Aumentar a cota não resolve: dividam o grupo em subgrupos de até 100 cotas e simulem cada um aqui.`
+        ? `O Bolão CAIXA aceita no máximo 100 cotas por bolão (100 pessoas) e o grupo tem ${int(cotas)} pessoas. Aumentar a cota não resolve: dividam o grupo em subgrupos de até 100 pessoas e simulem cada um aqui.`
         : cotas < 2
-          ? "O Bolão CAIXA precisa de pelo menos 2 cotas. Aumente o número de participantes ou de cotas por pessoa."
+          ? "O Bolão CAIXA precisa de pelo menos 2 participantes."
           : "Com esse número de cotas e esse valor, nenhum Bolão CAIXA fica dentro das regras (veja os motivos abaixo da comparação). Aumente a cota.";
       $("recoCard").hidden = true;
       $("alertaCard").hidden = true;
@@ -692,7 +685,7 @@
       const [n, k] = ch.split("|").map(Number);
       const valor = k * precoJogo(n, cfg.preco);
       return `<li>${nBoloes(vezes)} com ${k} aposta${k > 1 ? "s" : ""} de ${n} dezenas:
-        ${brl(valor)} cada, cota de ${brl(valor / cotas)} (${int(cotas)} cotas)</li>`;
+        ${brl(valor)} cada, cota de ${brl(valor / cotas)} por pessoa (${int(cotas)} cotas, 1 por pessoa)</li>`;
     }).join("");
   }
 
