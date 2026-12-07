@@ -119,7 +119,7 @@
 <header>
   <div class="wrap">
     <h1>🎆 Bolão da Mega da Virada</h1>
-    <p>Quantos jogos dá para fazer com a grana do grupo e qual a melhor forma de usar o dinheiro.</p>
+    <p>Quantos jogos dá para fazer com a grana do grupo e qual a melhor forma de usar o dinheiro, dentro das regras do Bolão CAIXA.</p>
   </div>
 </header>
 
@@ -128,14 +128,6 @@
   <section class="card">
     <h2>1. Dados do bolão</h2>
     <div class="inputs">
-      <div>
-        <label for="tipo">Tipo de bolão</label>
-        <select id="tipo">
-          <option value="caixa">Bolão CAIXA (na lotérica)</option>
-          <option value="proprio">Por conta própria</option>
-        </select>
-        <div class="hint" id="tipoHint"></div>
-      </div>
       <div>
         <label for="participantes">Participantes</label>
         <input id="participantes" type="number" min="1" step="1" value="10">
@@ -205,7 +197,7 @@
     <p class="small muted">
       Cada linha gasta o máximo possível em jogos do tamanho indicado e completa a sobra com jogos menores.
       A chance da sena é praticamente igual em todas; o que muda é a chance de ganhar <em>algum</em> prêmio
-      (quadra ou quina) e quantos volantes vocês precisam marcar.
+      (quadra ou quina) e quantos bolões vocês precisam registrar na lotérica.
     </p>
     <div class="table-wrap">
       <table id="tabEstrategias">
@@ -214,7 +206,7 @@
             <th>Estratégia</th>
             <th>Composição</th>
             <th>Apostas</th>
-            <th class="soCaixa">Bolões</th>
+            <th>Bolões</th>
             <th>Sena</th>
             <th>Quina ou mais</th>
             <th>Quadra ou mais</th>
@@ -246,7 +238,7 @@
             <th>Jogos possíveis</th>
             <th>Sobra</th>
             <th>Cota para +1 jogo</th>
-            <th class="soCaixa">No Bolão CAIXA</th>
+            <th>No Bolão CAIXA</th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -327,8 +319,8 @@
       <li><b>Sena:</b> a chance é a mesma nos dois casos.</li>
     </ul>
     <p class="small muted">Se o grupo prefere a emoção de um prêmio maior e mais raro, jogos com mais dezenas são uma escolha tão
-      válida quanto. O site recomenda jogos simples porque mede a chance de ganhar algum prêmio, e nesse critério eles saem na
-      frente. Nenhuma das opções é financeiramente melhor.</p>
+      válida quanto. O site recomenda os jogos com menos dezenas que as regras do Bolão CAIXA permitem para o grupo, porque mede
+      a chance de ganhar algum prêmio, e nesse critério eles saem na frente. Nenhuma das opções é financeiramente melhor.</p>
   </section>
 
   <!-- EXPLICAÇÃO -->
@@ -338,10 +330,11 @@
     <p>Um jogo de <b>n</b> dezenas equivale a todas as combinações de 6 números dentro dele: 7 dezenas = 7 apostas simples,
       8 dezenas = 28, 10 dezenas = 210, e o preço segue exatamente essa conta. Por isso, <b>a chance de acertar a sena depende só
       de quanto dinheiro vira aposta</b>, não de como vocês dividem os jogos — desde que não haja combinações repetidas.</p>
-    <h3>Então por que jogos simples?</h3>
-    <p>Com o mesmo dinheiro, vários jogos de 6 dezenas espalham as chances: a probabilidade de ganhar <em>pelo menos</em> uma quadra
+    <h3>Então por que jogos com menos dezenas?</h3>
+    <p>Com o mesmo dinheiro, vários jogos pequenos espalham as chances: a probabilidade de ganhar <em>pelo menos</em> uma quadra
       ou quina é bem maior. Jogos grandes concentram as chances — quando acertam, pagam vários prêmios de uma vez
-      (ex.: sena num jogo de 8 dezenas também dá 12 quinas e 15 quadras), mas acertam menos vezes. O valor esperado é o mesmo.</p>
+      (ex.: sena num jogo de 8 dezenas também dá 12 quinas e 15 quadras), mas acertam menos vezes. O valor esperado é o mesmo.
+      No Bolão CAIXA, jogos de 6 dezenas só são aceitos em bolões de até 8 cotas; com mais gente, o menor jogo possível costuma ser o de 7 dezenas.</p>
     <h3>Dica que realmente ajuda: fugir dos números populares</h3>
     <p>Na Mega da Virada muita gente joga datas de aniversário (1 a 31) e sequências. Nenhum número tem mais chance de sair,
       mas se vocês ganharem com números pouco jogados, dividem o prêmio com menos gente.</p>
@@ -415,7 +408,7 @@
 
   // ---------- Estado ----------
   const $ = id => document.getElementById(id);
-  const campos = ["tipo", "participantes", "cota", "cotasPorPessoa", "preco", "taxa", "maxDez", "limiteAumento"];
+  const campos = ["participantes", "cota", "cotasPorPessoa", "preco", "taxa", "maxDez", "limiteAumento"];
 
   const sel = $("maxDez");
   for (let n = MIN_DEZ; n <= MAX_DEZ_MEGA; n++) {
@@ -451,7 +444,6 @@
   function ler() {
     const num = (id, def) => { const v = parseFloat(String($(id).value).replace(",", ".")); return isFinite(v) ? v : def; };
     return {
-      tipo: $("tipo").value === "proprio" ? "proprio" : "caixa",
       participantes: Math.max(1, Math.floor(num("participantes", 1))),
       cota: Math.max(0, num("cota", 0)),
       cotasPorPessoa: Math.max(1, Math.floor(num("cotasPorPessoa", 1))),
@@ -502,11 +494,9 @@
       const c = cents(precoJogo(m, cfg.preco));
       let q = Math.floor(resto / c);
       let partes = null;
-      if (cfg.tipo === "caixa") {
-        const regra = regraBolao(m, cfg);
-        if (!regra.ok) continue;
-        while (q > 0 && !(partes = dividir(q, regra))) q--;
-      }
+      const regra = regraBolao(m, cfg);
+      if (!regra.ok) continue;
+      while (q > 0 && !(partes = dividir(q, regra))) q--;
       if (q > 0) { comp.push({ n: m, q, partes }); resto -= q * c; }
     }
     return avaliar(comp, resto / 100);
@@ -543,10 +533,8 @@
     indisponiveis = [];
     for (let n = MIN_DEZ; n <= cfg.maxDez; n++) {
       if (precoJogo(n, cfg.preco) > budget + 1e-9) break;
-      if (cfg.tipo === "caixa") {
-        const regra = regraBolao(n, cfg);
-        if (!regra.ok) { indisponiveis.push({ n, motivo: regra.motivo }); continue; }
-      }
+      const regraN = regraBolao(n, cfg);
+      if (!regraN.ok) { indisponiveis.push({ n, motivo: regraN.motivo }); continue; }
       const e = montar(n, budget, cfg);
       if (qtdDe(e, n) === 0) {
         const regra = regraBolao(n, cfg);
@@ -584,7 +572,7 @@
     const cotasTotais = cfg.participantes * cfg.cotasPorPessoa;
     if (cfg.cota <= 0) return sugestoes;
     for (let n = MIN_DEZ; n <= cfg.maxDez; n++) {
-      if (cfg.tipo === "caixa" && !regraBolao(n, cfg).ok) continue;
+      if (!regraBolao(n, cfg).ok) continue;
       const atual = montar(n, budget, cfg);
       const k = qtdDe(atual, n);
       const prox = cotaParaMais(cfg, n, k);
@@ -614,11 +602,6 @@
     const qsNovo = new URLSearchParams();
     campos.forEach(c => qsNovo.set(c, $(c).value));
     try { history.replaceState(null, "", "?" + qsNovo.toString()); } catch (e) {}
-    const caixa = cfg.tipo === "caixa";
-    document.querySelectorAll(".soCaixa").forEach(el => (el.hidden = !caixa));
-    $("tipoHint").textContent = caixa
-      ? "Cada um recebe recibo da sua cota; aplica os limites da Caixa"
-      : "O grupo compra as apostas e divide entre si";
 
     const { total, apostas } = orcamento(cfg);
     const cotasTotais = cfg.participantes * cfg.cotasPorPessoa;
@@ -655,10 +638,10 @@
     if (!estrategiasAtuais.length) {
       const cotas = cotasDoGrupo(cfg);
       erro.textContent = cotas > 100
-        ? `O Bolão CAIXA aceita no máximo 100 cotas por bolão e o grupo tem ${int(cotas)}. Aumentar a cota não resolve: dividam o grupo em subgrupos de até 100 cotas (e simulem cada um aqui) ou usem “Por conta própria”.`
+        ? `O Bolão CAIXA aceita no máximo 100 cotas por bolão e o grupo tem ${int(cotas)}. Aumentar a cota não resolve: dividam o grupo em subgrupos de até 100 cotas e simulem cada um aqui.`
         : cotas < 2
-          ? "O Bolão CAIXA precisa de pelo menos 2 cotas. Use “Por conta própria” ou aumente as cotas."
-          : "Com esse número de cotas e esse valor, nenhum Bolão CAIXA fica dentro das regras (veja os motivos abaixo da comparação). Aumente a cota ou use “Por conta própria”.";
+          ? "O Bolão CAIXA precisa de pelo menos 2 cotas. Aumente o número de participantes ou de cotas por pessoa."
+          : "Com esse número de cotas e esse valor, nenhum Bolão CAIXA fica dentro das regras (veja os motivos abaixo da comparação). Aumente a cota.";
       $("recoCard").hidden = true;
       $("alertaCard").hidden = true;
       $("tabEstrategias").querySelector("tbody").innerHTML = "";
@@ -687,7 +670,7 @@
         <td>${e.nome}${tag}</td>
         <td class="comp">${descComp(e.comp)}${e.sobra >= 0.01 ? ` <span class="muted small">(sobra ${brl(e.sobra)})</span>` : ""}</td>
         <td>${int(e.volantes)}</td>
-        <td class="soCaixa" ${e.boloes ? "" : "hidden"}>${int(e.boloes)}</td>
+        <td>${int(e.boloes)}</td>
         <td>${umEm(e.pSena)}</td>
         <td>${chance(e.pQuina)}</td>
         <td>${chance(e.pQuadra)}</td>
@@ -716,23 +699,21 @@
   function renderRecomendacao(cfg, apostas) {
     const reco = estrategiaReco;
     const maior = estrategiasAtuais[estrategiasAtuais.length - 1];
-    const caixa = cfg.tipo === "caixa";
     const f1 = v => v.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
     const f3 = v => v.toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
     $("recoTitulo").textContent = reco.comp.map(({ n, q }) =>
       `${int(q)} ${q === 1 ? "jogo" : "jogos"} ${n === 6 ? "simples" : `de ${n} dezenas`}`).join(" + ") +
-      (caixa && reco.boloes ? ` em ${nBoloes(reco.boloes)}` : ", todos diferentes");
-    let html = `<p>Com ${brl(apostas)} para apostar, essa é a forma que dá ao grupo a <b>maior chance de ganhar algum prêmio</b>${caixa ? " dentro das regras do Bolão CAIXA" : ""}:
+      ` em ${nBoloes(reco.boloes)}`;
+    let html = `<p>Com ${brl(apostas)} para apostar, essa é a forma que dá ao grupo a <b>maior chance de ganhar algum prêmio</b> dentro das regras do Bolão CAIXA:
       <b>${chance(reco.pQuadra)}</b> de fazer pelo menos uma quadra${maior !== reco
         ? `, contra ${chance(maior.pQuadra)} se fizerem jogos de ${maior.base} dezenas` : ""}.
       Chance da sena: <b>${umEm(reco.pSena)}</b>.${reco.sobra >= 0.01 ? ` Sobram ${brl(reco.sobra)} sem apostar.` : ""}</p>`;
     const seis = indisponiveis.find(x => x.n === 6);
-    if (caixa && seis) {
-      html += `<p><b>Por que não jogos simples?</b> Dariam ainda mais chance de algum prêmio, mas o Bolão CAIXA de 6 dezenas ${seis.motivo}.
-        Se o grupo comprar as apostas por conta própria, pode fazer só jogos simples.</p>`;
+    if (seis) {
+      html += `<p><b>Por que não jogos simples?</b> Dariam ainda mais chance de algum prêmio, mas o Bolão CAIXA de 6 dezenas ${seis.motivo}.</p>`;
     }
-    if (caixa && reco.boloes) {
+    if (reco.boloes) {
       html += `<p><b>Como registrar na lotérica (${nBoloes(reco.boloes)}):</b></p><ul>${resumoBoloes(reco, cfg)}</ul>`;
     }
     if (maior !== reco) {
@@ -740,14 +721,6 @@
         ${f1(maior.premiosPorAcerto)} prêmios de uma vez, mas acertam bem menos. No longo prazo, os prêmios esperados são
         praticamente iguais (${f3(reco.premiosEsperados)} contra ${f3(maior.premiosEsperados)}). É questão de gosto:
         prêmios pequenos mais frequentes ou “tudo ou nada”.</p>`;
-    }
-    if (!caixa) {
-      const praticas = estrategiasAtuais.filter(e => e.volantes <= 20);
-      const pratica = praticas.length ? praticas.reduce((a, b) => (b.pQuadra > a.pQuadra ? b : a)) : maior;
-      if (reco.volantes > 20 && pratica !== reco) {
-        html += `<p><b>Se marcar ${int(reco.volantes)} volantes der muito trabalho:</b> ${descComp(pratica.comp)}
-          (${int(pratica.volantes)} volante${pratica.volantes > 1 ? "s" : ""}). Chance de quadra cai para ${chance(pratica.pQuadra)}.</p>`;
-      }
     }
     html += `<p class="small muted">Use a seção “Gerar os números” para montar os jogos sem repetir combinações e evitando números muito populares.</p>`;
     $("recoTexto").innerHTML = html;
@@ -758,7 +731,7 @@
     let linhas = "";
     for (let n = MIN_DEZ; n <= cfg.maxDez; n++) {
       const c = precoJogo(n, cfg.preco);
-      const regra = cfg.tipo === "caixa" ? regraBolao(n, cfg) : { ok: true };
+      const regra = regraBolao(n, cfg);
       let k = 0, partes = null, cotaMais1 = null;
       if (regra.ok) {
         const e = montar(n, apostas, cfg);
@@ -769,7 +742,7 @@
       }
       const sobra = (cents(apostas) - k * cents(c)) / 100;
       const aumento = cfg.cota > 0 && cotaMais1 ? cotaMais1 / cfg.cota - 1 : Infinity;
-      const obs = cfg.tipo !== "caixa" ? "" : !regra.ok ? `não permitido: ${regra.motivo}`
+      const obs = !regra.ok ? `não permitido: ${regra.motivo}`
         : k === 0 ? (regra.minK > 1 ? `mínimo de ${regra.minK} apostas por bolão (${brl(regra.minK * c)})` : "não cabe no orçamento")
         : nBoloes(partes.length);
       const destaque = aumento > 0 && aumento <= cfg.limiteAumento;
@@ -780,7 +753,7 @@
         <td>${int(k)}</td>
         <td>${brl(sobra)}</td>
         <td>${cotaMais1 ? `${brl(cotaMais1)} <span class="small ${destaque ? "" : "muted"}" style="${destaque ? "color:var(--warn);font-weight:700" : ""}">(+${pct(aumento, 0)})</span>` : "—"}</td>
-        <td class="soCaixa comp" ${cfg.tipo === "caixa" ? "" : "hidden"}>${obs}</td>
+        <td class="comp">${obs}</td>
       </tr>`;
     }
     tbody.innerHTML = linhas;
