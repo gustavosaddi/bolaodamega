@@ -653,7 +653,12 @@
         indisponiveis.map(x => `${x.n} dezenas (${x.motivo})`).join("; ") + "."
       : "";
     if (!estrategiasAtuais.length) {
-      erro.textContent = "Com esse número de cotas e esse valor, nenhum Bolão CAIXA fica dentro das regras. Aumente a cota ou use “Por conta própria”.";
+      const cotas = cotasDoGrupo(cfg);
+      erro.textContent = cotas > 100
+        ? `O Bolão CAIXA aceita no máximo 100 cotas por bolão e o grupo tem ${int(cotas)}. Aumentar a cota não resolve: dividam o grupo em subgrupos de até 100 cotas (e simulem cada um aqui) ou usem “Por conta própria”.`
+        : cotas < 2
+          ? "O Bolão CAIXA precisa de pelo menos 2 cotas. Use “Por conta própria” ou aumente as cotas."
+          : "Com esse número de cotas e esse valor, nenhum Bolão CAIXA fica dentro das regras (veja os motivos abaixo da comparação). Aumente a cota ou use “Por conta própria”.";
       $("recoCard").hidden = true;
       $("alertaCard").hidden = true;
       $("tabEstrategias").querySelector("tbody").innerHTML = "";
